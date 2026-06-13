@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHITENIGHT</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --panel:#11161d;
+    --panel2:#171e27;
+    --line:#23303d;
+    --text:#e8edf2;
+    --muted:#7e8fa0;
+    --accent:#ffd23f;
+    --accent2:#3fc1ff;
+    --good:#3fd17e;
+    --bad:#ff5c5c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px;}
+
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:24px;
+    flex-wrap:wrap;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .mark{
+    width:42px;height:42px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;color:#0b0f14;font-size:18px;letter-spacing:-1px;
+    flex-shrink:0;
+  }
+  .brand h1{
+    margin:0;font-size:22px;letter-spacing:3px;font-weight:800;
+  }
+  .brand .sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:2px;}
+
+  .auth-area{display:flex;gap:8px;align-items:center;}
+  button{
+    font-family:inherit;cursor:pointer;border:none;border-radius:10px;
+    padding:9px 16px;font-size:13px;font-weight:600;transition:.15s;
+  }
+  .btn-primary{background:var(--accent);color:#16201f;}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--accent2);color:var(--accent2);}
+  .btn-danger{background:transparent;color:var(--bad);border:1px solid #3a2226;}
+  .btn-danger:hover{background:#1f1316;}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:8px;}
+
+  nav.tabs{display:flex;gap:6px;margin-bottom:20px;border-bottom:1px solid var(--line);}
+  nav.tabs button{
+    background:transparent;color:var(--muted);border-radius:0;
+    padding:10px 4px;margin-right:18px;border-bottom:2px solid transparent;
+    font-size:14px;letter-spacing:.5px;
+  }
+  nav.tabs button.active{color:var(--text);border-bottom-color:var(--accent);}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px;margin-bottom:16px;
+  }
+  .card h2{margin:0 0 14px;font-size:15px;letter-spacing:1.5px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+
+  .roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+  .member{
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+    padding:14px;display:flex;flex-direction:column;gap:8px;position:relative;
+  }
+  .member .row{display:flex;align-items:center;gap:12px;}
+  .avatar{
+    width:52px;height:52px;border-radius:50%;object-fit:cover;
+    background:#23303d;border:2px solid var(--line);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--muted);
+    overflow:hidden;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;}
+  .m-info{flex:1;min-width:0;}
+  .m-name{font-weight:700;font-size:15px;}
+  .m-pos{font-size:12px;color:var(--muted);}
+  .m-num{
+    position:absolute;top:10px;right:12px;font-size:22px;font-weight:900;
+    color:var(--line);font-style:italic;
+  }
+  .m-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;}
+  .badge{
+    padding:3px 8px;border-radius:6px;font-weight:700;letter-spacing:.5px;
+    background:#1c2530;color:var(--muted);
+  }
+  .badge.paid{background:#10271c;color:var(--good);}
+  .badge.unpaid{background:#2a1717;color:var(--bad);}
+  .m-actions{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;}
+
+  .fund-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+  .fund-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;}
+  .fund-box .label{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+  .fund-box .val{font-size:22px;font-weight:800;margin-top:6px;}
+  .fund-box.in .val{color:var(--good);}
+  .fund-box.out .val{color:var(--bad);}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);}
+  th{color:var(--muted);font-weight:600;font-size:11px;letter-spacing:1px;text-transform:uppercase;}
+  td.amt-in{color:var(--good);font-weight:700;}
+  td.amt-out{color:var(--bad);font-weight:700;}
+
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;}
+  input,select,textarea{
+    width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);
+    padding:10px 12px;border-radius:8px;font-family:inherit;font-size:13px;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2);}
+  label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;letter-spacing:.5px;}
+  .field{display:flex;flex-direction:column;}
+  .check-row{display:flex;align-items:center;gap:8px;}
+  .check-row input{width:auto;}
+
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;
+    align-items:center;justify-content:center;z-index:50;padding:16px;
+  }
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:380px;width:100%;}
+  .modal h3{margin:0 0 14px;font-size:16px;}
+  .hidden{display:none !important;}
+
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:30px 10px;}
+  .toast{
+    position:fixed;bottom:20px;right:20px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;padding:12px 18px;
+    font-size:13px;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.4);
+    transform:translateY(20px);opacity:0;transition:.25s;
+  }
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast.err{border-color:#3a2226;color:var(--bad);}
+  .toast.ok{border-color:#1f3a2c;color:var(--good);}
+
+  @media(max-width:600px){
+    .wrap{padding:14px 10px 70px;}
+    header.top{padding:12px 0;margin-bottom:14px;}
+    .brand h1{font-size:17px;letter-spacing:2px;}
+    .brand .mark{width:36px;height:36px;font-size:15px;}
+    .brand .sub{font-size:9px;}
+
+    nav.tabs button{font-size:13px;margin-right:14px;padding:8px 2px;}
+
+    .card{padding:14px;border-radius:12px;}
+    .card h2{font-size:12px;}
+
+    .form-grid{grid-template-columns:1fr;gap:8px;}
+    #btnAddMember,#btnAddFund{width:100%;padding:12px;font-size:14px;}
+
+    .roster-grid{grid-template-columns:1fr;gap:10px;}
+    .member{padding:12px;}
+    .m-actions{flex-direction:row;}
+    .m-actions button{flex:1;}
+
+    .fund-summary{grid-template-columns:repeat(3,1fr);gap:8px;}
+    .fund-box{padding:10px 6px;}
+    .fund-box .label{font-size:9px;}
+    .fund-box .val{font-size:15px;margin-top:4px;}
+
+    table{font-size:12px;}
+    th,td{padding:8px 4px;}
+    th:nth-child(2),td:nth-child(2){max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+    .toast{left:10px;right:10px;bottom:10px;text-align:center;}
+    .modal{max-width:100%;}
+  }
+
+  @media(max-width:380px){
+    .fund-summary{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">WN</div>
+      <div>
+        <h1>WHITENIGHT</h1>
+        <div class="sub">ROSTER &amp; QUỸ ĐỘI</div>
+      </div>
+    </div>
+    <div class="auth-area" id="authArea"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="active" data-tab="roster">Thành viên</button>
+    <button data-tab="fund">Quỹ đội</button>
+  </nav>
+
+  <section id="tab-roster">
+    <div class="card" id="addMemberCard" style="display:none;">
+      <h2>Thêm thành viên</h2>
+      <div class="form-grid">
+        <div class="field"><label>Họ tên</label><input id="m_name" placeholder="Nguyễn Văn A"></div>
+        <div class="field"><label>Chức vụ / vị trí</label><input id="m_pos" placeholder="Tiền đạo"></div>
+        <div class="field"><label>Số áo</label><input id="m_num" type="number"></div>
+        <div class="field"><label>SĐT</label><input id="m_phone" placeholder="09xxxxxxxx"></div>
+        <div class="field"><label>Ngày tham gia</label><input id="m_join" type="date"></div>
+        <div class="field"><label>Ảnh đại diện</label><input id="m_avatar" type="file" accept="image/*"></div>
+      </div>
+      <div class="check-row" style="margin-bottom:12px;">
+        <input type="checkbox" id="m_paid"><label style="margin:0;" for="m_paid">Đã đóng quỹ</label>
+      </div>
+      <button class="btn-primary" id="btnAddMember">Thêm thành viên</button>
+    </div>
+
+    <div class="card">
+      <h2>Danh sách thành viên</h2>
+      <div class="roster-grid" id="rosterGrid"><div class="empty">Đang tải...</div></div>
+    </div>
+  </section>
+
+  <section id="tab-fund" class="hidden">
+    <div class="fund-summary">
+      <div class="fund-box in"><div class="label">Tổng thu</div><div class="val" id="totalIn">0</div></div>
+      <div class="fund-box out"><div class="label">Tổng chi</div><div class="val" id="totalOut">0</div></div>
+      <div class="fund-box"><div class="label">Tồn quỹ</div><div class="val" id="totalBal">0</div></div>
+    </div>
+
+    <div class="card" id="addFundCard" style="display:none;">
+      <h2>Thêm giao dịch</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label>Loại</label>
+          <select id="f_type"><option value="in">Thu</option><option value="out">Chi</option></select>
+        </div>
+        <div class="field"><label>Số tiền (VNĐ)</label><input id="f_amount" type="number" placeholder="100000"></div>
+        <div class="field"><label>Ngày</label><input id="f_date" type="date"></div>
+        <div class="field" style="grid-column:1/-1;"><label>Nội dung</label><input id="f_note" placeholder="Đóng quỹ tháng 6 / Mua nước..."></div>
+      </div>
+      <button class="btn-primary" id="btnAddFund">Thêm giao dịch</button>
+    </div>
+
+    <div class="card">
+      <h2>Lịch sử giao dịch</h2>
+      <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Ngày</th><th>Nội dung</th><th>Loại</th><th style="text-align:right;">Số tiền</th><th></th></tr></thead>
+        <tbody id="fundRows"><tr><td colspan="5" class="empty">Đang tải...</td></tr></tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="modal-bg hidden" id="loginModal">
+  <div class="modal">
+    <h3>Đăng nhập quản trị</h3>
+    <div class="field" style="margin-bottom:10px;"><label>Email</label><input id="login_email" value="admin.mng@whitenight.local"></div>
+    <div class="field" style="margin-bottom:14px;"><label>Mật khẩu</label><input id="login_pass" type="password" value="admin"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn-ghost" id="loginCancel">Đóng</button>
+      <button class="btn-primary" id="loginSubmit">Đăng nhập</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://axwodulznnmvxpalkkjn.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4d29kdWx6bm5tdnhwYWxra2puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0MjMxNTIsImV4cCI6MjA5Mzk5OTE1Mn0.lqNzb7BMJDG5ouD1mDnDSUuU6voL81LIH39BNO_39KI";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let session = null;
+const fmt = n => Number(n||0).toLocaleString('vi-VN');
+
+function toast(msg, type=''){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(()=> t.className = 'toast', 2500);
+}
+
+async function refreshAuth(){
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  renderAuthArea();
+  document.getElementById('addMemberCard').style.display = session ? 'block':'none';
+  document.getElementById('addFundCard').style.display = session ? 'block':'none';
+  loadMembers();
+  loadFund();
+}
+
+function renderAuthArea(){
+  const el = document.getElementById('authArea');
+  if(session){
+    el.innerHTML = `<span style="font-size:12px;color:var(--muted);margin-right:4px;">Admin</span>
+      <button class="btn-ghost btn-sm" id="logoutBtn">Đăng xuất</button>`;
+    document.getElementById('logoutBtn').onclick = async ()=>{
+      await sb.auth.signOut(); refreshAuth();
+    };
+  } else {
+    el.innerHTML = `<button class="btn-ghost btn-sm" id="loginBtn">Đăng nhập admin</button>`;
+    document.getElementById('loginBtn').onclick = ()=> document.getElementById('loginModal').classList.remove('hidden');
+  }
+}
+
+document.getElementById('loginCancel').onclick = ()=> document.getElementById('loginModal').classList.add('hidden');
+document.getElementById('loginSubmit').onclick = async ()=>{
+  const email = document.getElementById('login_email').value.trim();
+  const pass = document.getElementById('login_pass').value;
+  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if(error){ toast('Sai email hoặc mật khẩu','err'); return; }
+  document.getElementById('loginModal').classList.add('hidden');
+  toast('Đăng nhập thành công','ok');
+  refreshAuth();
+};
+
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('tab-roster').classList.toggle('hidden', tab!=='roster');
+    document.getElementById('tab-fund').classList.toggle('hidden', tab!=='fund');
+  };
+});
+
+async function loadMembers(){
+  const grid = document.getElementById('rosterGrid');
+  const { data, error } = await sb.from('team_members').select('*').order('jersey_number',{ascending:true, nullsFirst:false});
+  if(error){ grid.innerHTML = `<div class="empty">Lỗi tải dữ liệu: ${error.message}</div>`; return; }
+  if(!data.length){ grid.innerHTML = '<div class="empty">Chưa có thành viên nào.</div>'; return; }
+  grid.innerHTML = data.map(m=>{
+    const initials = (m.full_name||'?').split(' ').map(s=>s[0]).slice(-2).join('').toUpperCase();
+    return `
+    <div class="member">
+      ${m.jersey_number ? `<div class="m-num">#${m.jersey_number}</div>` : ''}
+      <div class="row">
+        <div class="avatar">${m.avatar_url ? `<img src="${m.avatar_url}">` : initials}</div>
+        <div class="m-info">
+          <div class="m-name">${escapeHtml(m.full_name)}</div>
+          <div class="m-pos">${escapeHtml(m.position||'')}</div>
+        </div>
+      </div>
+      <div class="m-meta">
+        ${m.phone ? `<span class="badge">${escapeHtml(m.phone)}</span>`:''}
+        ${m.join_date ? `<span class="badge">Vào: ${m.join_date}</span>`:''}
+        <span class="badge ${m.fund_paid?'paid':'unpaid'}">${m.fund_paid?'Đã đóng quỹ':'Chưa đóng quỹ'}</span>
+      </div>
+      ${session ? `
+      <div class="m-actions">
+        <button class="btn-ghost btn-sm" onclick="toggleFundStatus('${m.id}', ${!m.fund_paid})">${m.fund_paid?'Đánh dấu chưa đóng':'Đánh dấu đã đóng'}</button>
+        <button class="btn-danger btn-sm" onclick="deleteMember('${m.id}')">Xóa</button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+document.getElementById('btnAddMember').onclick = async ()=>{
+  const name = document.getElementById('m_name').value.trim();
+  if(!name){ toast('Nhập họ tên','err'); return; }
+  let avatar_url = null;
+  const file = document.getElementById('m_avatar').files[0];
+  if(file){
+    const path = `members/${Date.now()}_${file.name}`;
+    const { error: upErr } = await sb.storage.from('avatars').upload(path, file);
+    if(upErr){ toast('Lỗi upload ảnh: '+upErr.message,'err'); return; }
+    avatar_url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  }
+  const payload = {
+    full_name: name,
+    position: document.getElementById('m_pos').value.trim() || null,
+    jersey_number: document.getElementById('m_num').value ? Number(document.getElementById('m_num').value) : null,
+    phone: document.getElementById('m_phone').value.trim() || null,
+    join_date: document.getElementById('m_join').value || null,
+    fund_paid: document.getElementById('m_paid').checked,
+    avatar_url
+  };
+  const { error } = await sb.from('team_members').insert(payload);
+  if(error){ toast('Lỗi: '+error.message,'err'); return; }
+  toast('Đã thêm thành viên','ok');
+  ['m_name','m_pos','m_num','m_phone','m_join'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('m_avatar').value='';
+  document.getElementById('m_paid').checked=false;
+  loadMembers();
+};
+
+async function toggleFundStatus(id, val){
+  const { error } = await sb.from('team_members').update({fund_paid:val}).eq('id',id);
+  if(error){ toast('Lỗi: '+error.message,'err'); return; }
+  loadMembers();
+}
+async function deleteMember(id){
+  if(!confirm('Xóa thành viên này?')) return;
+  const { error } = await sb.from('team_members').delete().eq('id',id);
+  if(error){ toast('Lỗi: '+error.message,'err'); return; }
+  toast('Đã xóa','ok'); loadMembers();
+}
+
+async function loadFund(){
+  const { data, error } = await sb.from('team_fund').select('*').order('occurred_on',{ascending:false}).order('created_at',{ascending:false});
+  const tbody = document.getElementById('fundRows');
+  if(error){ tbody.innerHTML = `<tr><td colspan="5" class="empty">Lỗi: ${error.message}</td></tr>`; return; }
+  if(!data.length){
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Chưa có giao dịch nào.</td></tr>';
+  } else {
+    tbody.innerHTML = data.map(f=>`<tr>
+        <td>${f.occurred_on||''}</td>
+        <td>${escapeHtml(f.note||'')}</td>
+        <td>${f.type==='in'?'Thu':'Chi'}</td>
+        <td style="text-align:right;" class="${f.type==='in'?'amt-in':'amt-out'}">${f.type==='in'?'+':'-'}${fmt(f.amount)}</td>
+        <td>${session?`<button class="btn-danger btn-sm" onclick="deleteFund('${f.id}')">Xóa</button>`:''}</td>
+      </tr>`).join('');
+  }
+  let totalIn=0, totalOut=0;
+  data.forEach(f=> f.type==='in' ? totalIn+=Number(f.amount) : totalOut+=Number(f.amount));
+  document.getElementById('totalIn').textContent = fmt(totalIn);
+  document.getElementById('totalOut').textContent = fmt(totalOut);
+  document.getElementById('totalBal').textContent = fmt(totalIn-totalOut);
+}
+
+document.getElementById('btnAddFund').onclick = async ()=>{
+  const amount = Number(document.getElementById('f_amount').value);
+  if(!amount){ toast('Nhập số tiền','err'); return; }
+  const payload = {
+    type: document.getElementById('f_type').value,
+    amount,
+    note: document.getElementById('f_note').value.trim() || null,
+    occurred_on: document.getElementById('f_date').value || new Date().toISOString().slice(0,10)
+  };
+  const { error } = await sb.from('team_fund').insert(payload);
+  if(error){ toast('Lỗi: '+error.message,'err'); return; }
+  toast('Đã thêm giao dịch','ok');
+  document.getElementById('f_amount').value='';
+  document.getElementById('f_note').value='';
+  document.getElementById('f_date').value='';
+  loadFund();
+};
+
+async function deleteFund(id){
+  if(!confirm('Xóa giao dịch này?')) return;
+  const { error } = await sb.from('team_fund').delete().eq('id',id);
+  if(error){ toast('Lỗi: '+error.message,'err'); return; }
+  toast('Đã xóa','ok'); loadFund();
+}
+
+refreshAuth();
+</script>
+</body>
+</html>
