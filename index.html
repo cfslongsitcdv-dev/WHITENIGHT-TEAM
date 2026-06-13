@@ -591,8 +591,10 @@ async function loadMembers(){
           <option value="regular" ${m.member_type==='regular'?'selected':''}>Thường xuyên</option>
           <option value="irregular" ${m.member_type==='irregular'?'selected':''}>Không thường xuyên</option>
         </select>
+        <button class="btn-ghost btn-sm" onclick="triggerAvatarChange('${m.id}')">Đổi ảnh</button>
         <button class="btn-danger btn-sm" onclick="deleteMember('${m.id}')">Xóa</button>
-      </div>`:''}
+      </div>
+      <input type="file" accept="image/*" id="avatarInput_${m.id}" class="hidden" onchange="changeAvatar('${m.id}', this)">`:''}
     </div>`;
   }).join('');
 }
@@ -637,6 +639,24 @@ async function changeMemberType(id, type){
   const { error } = await sb.from('team_members').update({member_type:type}).eq('id',id);
   if(error){ toast('Lỗi: '+error.message,'err'); return; }
   toast('Đã cập nhật','ok'); refreshUI();
+}
+
+function triggerAvatarChange(id){
+  document.getElementById('avatarInput_'+id).click();
+}
+
+async function changeAvatar(id, input){
+  if(!can('manage_members')){ toast('Bạn không có quyền','err'); return; }
+  const file = input.files[0];
+  if(!file) return;
+  const path = `members/${Date.now()}_${file.name}`;
+  const { error: upErr } = await sb.storage.from('avatars').upload(path, file);
+  if(upErr){ toast('Lỗi upload ảnh: '+upErr.message,'err'); return; }
+  const avatar_url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  const { error } = await sb.from('team_members').update({avatar_url}).eq('id',id);
+  if(error){ toast('Lỗi: '+error.message,'err'); return; }
+  toast('Đã đổi ảnh','ok');
+  refreshUI();
 }
 
 async function deleteMember(id){
