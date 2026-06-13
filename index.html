@@ -688,6 +688,7 @@ document.getElementById('f_type').onchange = ()=>{
   document.getElementById('f_quarter_field').classList.toggle('hidden', !isIn);
   if(isIn) onMemberChange();
 };
+document.getElementById('f_type').onchange();
 document.getElementById('f_member').onchange = onMemberChange;
 function onMemberChange(){
   const id = document.getElementById('f_member').value;
